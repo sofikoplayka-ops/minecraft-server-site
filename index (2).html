@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1420">
+<title>MineShah — ванильный Minecraft сервер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1420;--card:#181f2e;--card2:#1e2638;--line:#2c3750;--text:#eaf0fa;--muted:#9fb0c8;--g:#6be36b;--g2:#3fae3f;--gold:#ffd25e;--pink:#ff7ad9;--cyan:#5ee7ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Nunito",system-ui,sans-serif;font-size:18px;line-height:1.7;color:var(--text);background:var(--bg);overflow-x:hidden}
+h1,h2,.px{font-family:"Press Start 2P","Courier New",monospace;font-weight:400}
+a{color:var(--cyan)}
+
+/* фон: звёзды + плавающие пасхалки */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(circle at 20% 10%,#2a1f5a55,transparent 45%),radial-gradient(circle at 85% 70%,#0f4a5a55,transparent 45%),
+ radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(2px 2px at 120px 90px,#fff6,transparent),radial-gradient(1.5px 1.5px at 200px 20px,#fff9,transparent);
+ background-size:auto,auto,240px 140px,240px 140px,240px 140px;animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.6}}
+#floaters{position:fixed;inset:0;margin:0;padding:0;list-style:none;z-index:0;pointer-events:none;overflow:hidden}
+#floaters li{position:absolute;bottom:-80px;font-size:34px;opacity:.18;filter:drop-shadow(0 0 8px #6be36b66);animation:rise linear infinite}
+#floaters li img{width:42px;height:42px;image-rendering:pixelated}
+@keyframes rise{to{transform:translateY(-120vh) rotate(360deg)}}
+
+/* шапка */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#0f1420e6;border-bottom:2px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 4px 20px #0006}
+.logo{font-family:"Press Start 2P",monospace;font-size:14px;color:var(--g);text-shadow:2px 2px 0 #1a5a1a;text-decoration:none}
+#burger{width:48px;height:44px;border:2px solid var(--g2);background:var(--card);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;box-shadow:0 3px 0 #1a5a1a;transition:.15s}
+#burger:active{transform:translateY(3px);box-shadow:none}
+#burger span{width:24px;height:3px;background:var(--g);border-radius:2px;transition:.25s}
+#burger.open span:nth-child(1){transform:translateY(9px) rotate(45deg)}
+#burger.open span:nth-child(2){opacity:0}
+#burger.open span:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+
+/* меню справа */
+nav{position:fixed;top:0;right:0;height:100%;width:min(300px,82vw);background:linear-gradient(180deg,#1b2540,#121a2c);border-left:3px solid var(--g2);padding:80px 16px 20px;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:40;box-shadow:-10px 0 40px #000a}
+nav.open{transform:none}
+nav a{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:6px;color:var(--text);text-decoration:none;border-radius:12px;font-weight:800;border:1px solid transparent;transition:.2s}
+nav a:hover,nav a:active{background:#6be36b18;border-color:var(--g2);transform:translateX(-4px)}
+nav a b{font-size:22px}
+#shade{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+#shade.open{opacity:1;pointer-events:auto}
+
+/* hero */
+.hero{position:relative;z-index:1;text-align:center;padding:70px 16px 110px;background:linear-gradient(180deg,#1a1450 0%,#20366b 55%,#2f6a8f 100%);overflow:hidden;border-bottom:4px solid #2c6b2c}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;
+ background:linear-gradient(#5fd35f 0 14px,#8b5a2b 14px 100%);
+ background-size:100% 100%;
+ -webkit-mask:linear-gradient(90deg,#000 0 50%,transparent 0) 0 0/32px 100%;mask:none;box-shadow:inset 0 -3px 0 #00000033}
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:46px;height:12px;background:repeating-linear-gradient(90deg,#5fd35f 0 32px,#4cbc4c 32px 64px)}
+.sun{position:absolute;top:26px;right:8%;width:54px;height:54px;background:var(--gold);box-shadow:0 0 40px 10px #ffd25e66;animation:bob 6s ease-in-out infinite}
+.hero h1{font-size:clamp(22px,7vw,52px);margin:0 0 14px;line-height:1.3;color:#fff;text-shadow:4px 4px 0 #1a5a1a,0 0 30px #6be36b88}
+.hero .sub{max-width:560px;margin:0 auto 22px;color:#dbe8ff;font-size:clamp(16px,4vw,20px)}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.ip{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;background:#0b0f18;border:3px solid var(--g);border-radius:14px;color:var(--g);font-family:"Press Start 2P",monospace;font-size:clamp(11px,3.4vw,16px);cursor:pointer;box-shadow:0 5px 0 #1a5a1a,0 0 24px #6be36b55;transition:.15s;animation:pulse 2.5s infinite}
+.ip:active{transform:translateY(5px);box-shadow:0 0 0 #000}
+@keyframes pulse{50%{box-shadow:0 5px 0 #1a5a1a,0 0 38px #6be36b99}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.chip{padding:6px 14px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff44;font-weight:800;font-size:15px;backdrop-filter:blur(4px)}
+
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:10px 14px 60px}
+section{position:relative;margin:34px 0;padding:26px 22px;background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #0006;scroll-margin-top:84px;opacity:0;transform:translateY(24px);transition:.6s}
+section.show{opacity:1;transform:none}
+section::before,section::after{content:"";position:absolute;width:14px;height:14px;background:var(--g);box-shadow:0 0 12px var(--g)}
+section::before{top:-7px;left:-7px}section::after{bottom:-7px;right:-7px;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+h2{font-size:clamp(14px,4.4vw,22px);color:var(--gold);margin:0 0 6px;line-height:1.5;text-shadow:3px 3px 0 #5a4210}
+.divider{height:6px;margin:10px 0 20px;background:repeating-linear-gradient(90deg,var(--g) 0 12px,transparent 12px 18px);opacity:.7;border-radius:3px}
+.warn{padding:14px 16px;border-radius:12px;background:#ffd25e1a;border:1px solid #ffd25e66;border-left:6px solid var(--gold)}
+
+/* правила */
+details{margin:12px 0;border:2px solid var(--line);border-radius:14px;background:#121827;overflow:hidden;transition:.2s}
+details[open]{border-color:var(--g2);box-shadow:0 0 18px #6be36b22}
+summary{cursor:pointer;padding:16px;font-weight:800;list-style:none;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▾";margin-left:auto;color:var(--g);transition:.2s}
+details[open] summary::after{transform:rotate(180deg)}
+.num{flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--g2);color:#fff;border-radius:8px;font-family:"Press Start 2P",monospace;font-size:13px;box-shadow:0 3px 0 #1a5a1a}
+details ul{margin:0;padding:0 16px 16px;list-style:none}
+details li{margin:10px 0;padding:10px 12px 10px 14px;background:#ffffff08;border-left:4px solid var(--cyan);border-radius:8px;font-size:17px}
+details li b{color:var(--cyan);margin-right:6px}
+
+/* форма */
+label{display:block;margin:16px 0 6px;color:var(--muted);font-weight:800}
+input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:#0b0f18;color:var(--text);font:inherit;font-size:17px;transition:.2s}
+input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px #6be36b33}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:14px 26px;border:0;border-radius:14px;background:linear-gradient(180deg,#58d558,#33a233);color:#fff;font:inherit;font-weight:800;font-size:18px;cursor:pointer;text-decoration:none;box-shadow:0 5px 0 #1a5a1a;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(5px);box-shadow:none}
+.btn.discord{background:linear-gradient(180deg,#7a8cff,#5865f2);box-shadow:0 5px 0 #323c9c}
+.note{color:var(--muted);font-size:15px}
+
+/* галерея */
+.gallery{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.gallery li{aspect-ratio:16/9;background:repeating-conic-gradient(#121827 0 25%,#161d2e 0 50%) 0 0/24px 24px;border:2px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;color:var(--muted);text-align:center;font-size:15px;padding:8px;transition:.25s}
+.gallery li:hover{transform:scale(1.04) rotate(-1deg);border-color:var(--pink);box-shadow:0 0 22px #ff7ad955}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.soon{display:inline-block;padding:4px 12px;border-radius:99px;background:#ff7ad922;border:1px solid var(--pink);color:var(--pink);font-weight:800;font-size:14px}
+
+footer{position:relative;z-index:1;text-align:center;color:var(--muted);padding:26px 16px 40px;border-top:2px solid var(--line);font-size:15px}
+footer .px{font-size:10px;color:var(--g);display:block;margin-bottom:8px}
+
+@media(max-width:560px){body{font-size:17px}section{padding:22px 16px;margin:28px 0}.sun{width:38px;height:38px;top:18px}.hero{padding:50px 14px 100px}.logo{font-size:12px}details li{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}section{opacity:1;transform:none}}
+
+/* --- новое --- */
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+.runner{position:absolute;bottom:58px;left:-80px;width:60px;height:75px;z-index:2;animation:run 14s linear infinite;filter:drop-shadow(0 4px 0 #0005)}
+.runner img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;animation:hop .4s steps(2) infinite}
+.runner img+img{display:none}
+.runner.f2 img:first-child{display:none}.runner.f2 img+img{display:block}
+@keyframes hop{50%{transform:translateY(-4px)}}
+@keyframes run{0%{left:-80px;transform:scaleX(1)}49.9%{left:calc(100% + 20px);transform:scaleX(1)}50%{left:calc(100% + 20px);transform:scaleX(-1)}100%{left:-80px;transform:scaleX(-1)}}
+#floaters li{opacity:.3}
+#floaters li img{width:40px;height:auto;image-rendering:pixelated}
+.stars{display:flex;gap:4px;margin:6px 0}
+.stars button{background:none;border:0;font-size:34px;cursor:pointer;color:#44506a;transition:.15s;padding:0 2px}
+.stars button.on{color:var(--gold);text-shadow:0 0 12px #ffd25e88}
+.rv{margin:12px 0;padding:14px 16px;border-radius:14px;background:#ffffff08;border:1px solid var(--line)}
+.rv b{color:var(--cyan)}.rv .st{color:var(--gold);margin-left:6px}.rv p{margin:6px 0 0}
+.hp{position:absolute;left:-9999px}
+.gallery li{cursor:zoom-in;padding:0}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:60;padding:14px;cursor:zoom-out}
+#lb.open{display:grid}#lb img{max-width:100%;max-height:100%;border-radius:12px;border:3px solid var(--g2)}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="lb"><img alt=""></div>
+
+<!-- ПАСХАЛКИ: a = рыжий (скрины 1-2), b = Ама, c = Ака. Добавляй <li data-s="a"></li> или <li><img src="img/..."></li> -->
+<ul id="floaters">
+  <li data-s="a"></li><li data-s="b"></li><li data-s="c"></li>
+  <li data-s="a"></li><li data-s="b"></li><li data-s="c"></li>
+  <li data-s="a"></li><li data-s="c"></li><li data-s="b"></li>
+</ul>
+
+<header>
+  <a class="logo" href="#home">⚔ MINESHAH</a>
+  <button id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<div id="shade"></div>
+<nav id="menu">
+  <a href="#home"><b>🏠</b> Главная</a>
+  <a href="#rules"><b>📜</b> Правила</a>
+  <a href="#apply"><b>📝</b> Заявка</a>
+  <a href="#gallery"><b>🖼️</b> Галерея</a>
+  <a href="#reviews"><b>⭐</b> Отзывы</a>
+  <a href="#contacts"><b>💬</b> Контакты</a>
+</nav>
+
+<div class="hero" id="home">
+  <div class="sun"></div>
+  <div class="runner" id="runner"></div>
+  <h1>⚔️ MineShah ⚔️</h1>
+  <p class="sub">Уютное ванильное комьюнити: находи друзей, строй проект мечты и создавай свою империю.</p>
+  <button class="ip" id="ip" title="Нажми, чтобы скопировать">📋 <span id="iptext">5.83.140.202:25753</span></button>
+  <div class="chips"><span class="chip">🎮 версия 1.21.11</span><span class="chip">🌿 Vanilla</span><span class="chip">📩 вход по заявкам</span></div>
+</div>
+
+<main>
+  <section>
+    <h2>👋 Добро пожаловать</h2>
+    <div class="divider"></div>
+    <p>Наш сервер — это уютное ванильное комьюнити, где каждый может найти друзей, построить проект своей мечты или создать собственную империю.</p>
+    <p class="warn"><b>Внимание:</b> доступ на сервер осуществляется строго по заявкам. Ознакомьтесь с правилами и заполните анкету!</p>
+  </section>
+
+  <section id="rules">
+    <h2>📜 Правила сервера</h2>
+    <div class="divider"></div>
+    <details open><summary><span class="num">1</span> Общие положения</summary><ul>
+      <li><b>1.1</b> Регистрируясь на сервере, вы соглашаетесь со всеми правилами и обязанностями предоставленными в этом списке.</li>
+      <li><b>1.2</b> Администрация оставляет за собой право в одностороннем порядке изменять текущие правила с уведомлением пользователей.</li>
+      <li><b>1.3</b> Администрация ведет управление игровыми процессами и всем проектом - исключительно по своему усмотрению.</li>
+      <li><b>1.4</b> Игроку строго запрещается любым способом (чат, книги, картинки и др.) распространять информацию, нарушающую законодательство Российской Федерации.</li>
+      <li><b>1.5</b> Администрация вправе выбирать длительность и вид наказания на свое усмотрение.</li>
+    </ul></details>
+    <details><summary><span class="num">2</span> Запреты</summary><ul>
+      <li><b>2.1</b> Запрещаются неприличные постройки, которые портят архитектуру игровой карты, такие как: оскорбительные постройки, застройка чужих регионов, постройка лаг-машин, и т.п.</li>
+      <li><b>2.2</b> Запрещается сильное препятствие нормальной игре.</li>
+      <li><b>2.3</b> Запрещается реклама других проектов в любом виде.</li>
+      <li><b>2.4</b> Запрещается использование читов и модификаций дающих преимущество над другими игроками. Запрещается: мини-карта, Freecam, авто-кликеры, читы и т.д.</li>
+      <li><b>2.5</b> Недопустимо намеренное разглашение личной информации, включая адреса, фотографии, данные родителей, IP-адреса и номера телефонов.</li>
+      <li><b>2.6</b> Запрещаются постройки нацеленые против других игроков такие как ловушки или трапки.</li>
+      <li><b>2.7</b> Запрещается использование багов.</li>
+      <li><b>2.8</b> Запрещается продажа игровых ресурсов за реальные деньги.</li>
+      <li><b>2.9</b> Запрещается убивать игроков без их согласия.</li>
+      <li><b>2.10</b> Запрещается кража, гриферство, порча чужих построек.</li>
+      <li><b>2.11</b> Запрещается вход или просмотр закрытых админом територий.</li>
+      <li><b>2.12</b> На весь сервер действительна одна единая валютная единица "ар" (алмазная руда). Запрещается какая либо другая валюта.</li>
+      <li><b>2.13</b> На данный момент все разногласия между игроками решаются судом, при не выполнении решения суда администрация может наказать игрока.</li>
+    </ul></details>
+    <details><summary><span class="num">3</span> Пожелания и о проекте</summary><ul>
+      <li><b>3.1</b> Дома, базы, хранилища ресурсов, механизмы, авто-фермы, гигантские здания и т. д. желательно строить красиво :)</li>
+      <li><b>3.2</b> Админы добрые (не всегда), открыты к разговорам, всегда можно договориться.</li>
+      <li><b>3.3</b> Официальный донат отсутствует, но всегда можно поддержать сервер.</li>
+      <li><b>3.4</b> Сервер держится на одном маленьком админе (мне), так что всегда готов помочь вам!</li>
+      <li><b>3.5</b> За общественную помощь (фермы, сообщения об багах/недоработках и тд.) бывают вознаграждения в качестве небольших предметов (решение подарка зависит от администрации).</li>
+      <li><b>3.6</b> По услугам для вас (создание кастомных механик, артефактов, моделей, текстур и т.д.) вы можете обратиться к администрации и обсудить ваше предложение!</li>
+    </ul></details>
+  </section>
+
+  <section id="apply">
+    <h2>📝 Подать заявку</h2>
+    <div class="divider"></div>
+    <form id="form">
+      <label for="nick">Ваш ник в Minecraft</label>
+      <input id="nick" required autocomplete="off">
+      <label for="age">Ваш возраст</label>
+      <input id="age" type="number" inputmode="numeric" min="1" max="99" required>
+      <label for="about">Расскажите о себе (что планируете получить от сервера?)</label>
+      <textarea id="about" rows="4" required></textarea>
+      <button class="btn" type="submit">🚀 Отправить заявку</button>
+    </form>
+    <p class="note">Откроется письмо в вашей почте, останется нажать «Отправить».</p>
+  </section>
+
+  <section id="gallery">
+    <h2>🖼️ Галерея</h2>
+    <div class="divider"></div>
+    <!-- Скрины: <li><img src="shot4.jpg" alt=""></li> -->
+    <ul class="gallery">
+      <li><img src="shot1.jpg" alt="Лаборатория" loading="lazy"></li>
+      <li><img src="shot2.jpg" alt="Ночной MineShah" loading="lazy"></li>
+      <li><img src="shot3.jpg" alt="Снежный спавн" loading="lazy"></li>
+    </ul>
+  </section>
+
+  <section id="reviews">
+    <h2>⭐ Отзывы</h2>
+    <div class="divider"></div>
+    <div id="rlist"></div>
+    <form id="rform">
+      <label for="rname">Твой ник</label>
+      <input id="rname" maxlength="32" required autocomplete="off">
+      <label>Оценка</label>
+      <div class="stars"><button type="button">★</button><button type="button">★</button><button type="button">★</button><button type="button">★</button><button type="button">★</button></div>
+      <label for="rt">Отзыв</label>
+      <textarea id="rt" rows="4" maxlength="600" required></textarea>
+      <input class="hp" id="hp" tabindex="-1" autocomplete="off">
+      <button class="btn" type="submit">✍️ Отправить отзыв</button>
+      <p class="note" id="rmsg">Отзывы проходят модерацию перед показом на сайте.</p>
+    </form>
+  </section>
+
+  <section id="contacts">
+    <h2>💬 Контакты</h2>
+    <div class="divider"></div>
+    <p>Поддержка сервера: <a href="mailto:help.miheshah@gmail.com">help.miheshah@gmail.com</a></p>
+    <p>По желанию можно написать администрации в дискорде.</p>
+    <a class="btn discord" href="https://discord.gg/yDPxnetfz" target="_blank" rel="noopener">💬 Присоединиться к Discord</a>
+  </section>
+</main>
+
+<footer><span class="px">MINESHAH</span>Сделано с любовью к кубикам ⛏️</footer>
+
+<script>
+const menu=document.getElementById('menu'),shade=document.getElementById('shade'),burger=document.getElementById('burger');
+function toggle(o){menu.classList.toggle('open',o);shade.classList.toggle('open',o);burger.classList.toggle('open',o);burger.setAttribute('aria-expanded',o)}
+burger.onclick=()=>toggle(!menu.classList.contains('open'));
+shade.onclick=()=>toggle(false);
+menu.querySelectorAll('a').forEach(a=>a.onclick=()=>toggle(false));
+
+const ip=document.getElementById('ip'),t=document.getElementById('iptext'),val=t.textContent;
+ip.onclick=()=>{
+  (navigator.clipboard?navigator.clipboard.writeText(val):Promise.reject()).catch(()=>{}).finally(()=>{
+    t.textContent='Скопировано!';setTimeout(()=>t.textContent=val,1300);
+  });
+};
+
+document.getElementById('form').onsubmit=e=>{
+  e.preventDefault();
+  const body=`Ник: ${nick.value}\nВозраст: ${age.value}\nО себе: ${about.value}`;
+  location.href='mailto:help.miheshah@gmail.com?subject='+encodeURIComponent('Заявка на MineShah: '+nick.value)+'&body='+encodeURIComponent(body);
+};
+
+document.querySelectorAll('#floaters li').forEach(li=>{
+  li.style.left=Math.random()*95+'%';
+  li.style.animationDuration=(18+Math.random()*20)+'s';
+  li.style.animationDelay=(-Math.random()*30)+'s';
+});
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('show');io.unobserve(x.target)}}),{threshold:.08});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+// ===== спрайты персонажей (пиксель-чиби) =====
+const CH={
+ a:{ear:'.HH......HH.',f:'.HFFFFFFFFH.',p:{H:'#d28a3c',F:'#f2e3cf',E:'#6b3a1e',J:'#8b3a1e',S:'#f0d0a0',P:'#5a3418',B:'#f0d0a0'}},
+ b:{ear:'..HHHHHHHH..',f:'.HHHFFFFHHH.',p:{H:'#1a1a1a',F:'#d6cbb0',E:'#111',J:'#7d7566',S:'#2b2823',P:'#1c1a18',B:'#111'}},
+ c:{ear:'.H..H..H..H.',f:'.HHFFFFFFHH.',p:{H:'#c8141c',F:'#35282a',E:'#ff3030',J:'#17171c',S:'#d41c24',P:'#23262f',B:'#c8141c'}}};
+function spr(k,fr){const c=CH[k];
+ const R=[c.ear,'.HHHHHHHHHH.','.HHHHHHHHHH.',c.f,'.HFEFFFFEFH.','.HFFFFFFFFH.','..FFFFFFFF..','..JJJSSJJJ..','.JJJJSSJJJJ.','.JJJJSSJJJJ.','..JJJSSJJJ..','...PPPPPP...','...PPPPPP...',fr?'....PPPP....':'...PP..PP...',fr?'...BBBBBB...':'..BBB..BBB..'];
+ let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 15" shape-rendering="crispEdges">';
+ R.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!='.')s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c.p[ch]}"/>`}));
+ return 'data:image/svg+xml,'+encodeURIComponent(s+'</svg>')}
+const rn=document.getElementById('runner');
+rn.innerHTML=`<img src="${spr('a',0)}" alt=""><img src="${spr('a',1)}" alt="">`;
+setInterval(()=>rn.classList.toggle('f2'),180);
+document.querySelectorAll('#floaters li[data-s]').forEach(li=>{li.innerHTML=`<img src="${spr(li.dataset.s,0)}" alt="">`});
+
+// ===== души, тёмные частицы, молнии =====
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const cv=document.getElementById('fx'),cx=cv.getContext('2d');let W,H,P=[],st=null,flash=0;
+ const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
+ function spawn(){const soul=Math.random()<.55;P.push({x:Math.random()*W,y:H+10,vx:(Math.random()-.5)*.6,vy:-(soul?.6:.35)-Math.random()*.8,s:soul?5:7+Math.random()*6,l:1,soul,ph:Math.random()*6,fl:0})}
+ function strike(){let x=Math.random()*W,y=0;const pts=[[x,y]];while(y<H*.75){x+=(Math.random()-.5)*80;y+=20+Math.random()*40;pts.push([x,y])}
+  st={pts,l:1};flash=.32;setTimeout(strike,7000+Math.random()*9000)}
+ setTimeout(strike,3500);
+ (function tick(){cx.clearRect(0,0,W,H);if(Math.random()<.3)spawn();
+  P=P.filter(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(p.y/30+p.ph)*.4;p.l-=.004;if(p.l<=0)return false;
+   if(p.soul){cx.globalAlpha=p.l*.75;cx.fillStyle='#8be8ff';cx.shadowColor='#4fc3ff';cx.shadowBlur=14;cx.fillRect(p.x,p.y,p.s,p.s);cx.fillRect(p.x+p.s,p.y+p.s,p.s*.6,p.s*.6)}
+   else{if(!p.fl&&Math.random()<.008)p.fl=6;cx.shadowBlur=p.fl?10:0;cx.shadowColor='#fff';cx.globalAlpha=p.l*.6;cx.fillStyle=p.fl?'#fff':'#000';if(p.fl)p.fl--;cx.fillRect(p.x,p.y,p.s,p.s)}
+   return true});
+  cx.shadowBlur=0;
+  if(st){cx.globalAlpha=st.l;cx.strokeStyle='#e8f4ff';cx.lineWidth=3;cx.shadowColor='#7fc8ff';cx.shadowBlur=20;cx.beginPath();st.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();cx.shadowBlur=0;st.l-=.045;if(st.l<=0)st=null}
+  if(flash>0){cx.globalAlpha=flash;cx.fillStyle='#dfeeff';cx.fillRect(0,0,W,H);flash-=.02}
+  cx.globalAlpha=1;requestAnimationFrame(tick)})();
+}
+
+// ===== отзывы =====
+// Вставь сюда ссылку Discord-вебхука (канал для модерации). Пусто = отправка через почту.
+const WEBHOOK='';
+// Одобренные отзывы добавляй сюда: {n:'Ник',s:5,t:'Текст отзыва'},
+const REVIEWS=[];
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+document.getElementById('rlist').innerHTML=REVIEWS.length?REVIEWS.map(r=>`<div class="rv"><b>${esc(r.n)}</b><span class="st">${'★'.repeat(r.s)}${'☆'.repeat(5-r.s)}</span><p>${esc(r.t)}</p></div>`).join(''):'<p class="note">Пока отзывов нет, будь первым!</p>';
+let rate=5;const sb=[...document.querySelectorAll('.stars button')];
+const setR=n=>{rate=n;sb.forEach((b,i)=>b.classList.toggle('on',i<n))};
+sb.forEach((b,i)=>b.onclick=()=>setR(i+1));setR(5);
+document.getElementById('rform').onsubmit=async e=>{
+ e.preventDefault();if(document.getElementById('hp').value)return;
+ const msg=document.getElementById('rmsg'),n=document.getElementById("rname").value.trim(),t=document.getElementById("rt").value.trim();
+ let last=0;try{last=+localStorage.getItem('rv_t')||0}catch(_){}
+ if(Date.now()-last<60000){msg.textContent='Подожди минутку перед следующим отзывом.';return}
+ if(WEBHOOK){
+  try{const r=await fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'Отзывы MineShah',embeds:[{title:'⭐'.repeat(rate)+' '+n,description:t}]})});
+   if(!r.ok)throw 0;msg.textContent='Спасибо! Отзыв отправлен на модерацию 💚';e.target.reset();setR(5);try{localStorage.setItem('rv_t',Date.now())}catch(_){}}
+  catch(_){msg.textContent='Не удалось отправить, попробуй позже.'}
+ }else{
+  location.href='mailto:help.miheshah@gmail.com?subject='+encodeURIComponent('Отзыв на MineShah от '+n)+'&body='+encodeURIComponent('Оценка: '+rate+'/5\n'+t);
+ }
+};
+
+// ===== просмотр скриншотов =====
+const lb=document.getElementById('lb');
+document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{lb.querySelector('img').src=i.src;lb.classList.add('open')});
+lb.onclick=()=>lb.classList.remove('open');
+</script>
+</body>
+</html>
