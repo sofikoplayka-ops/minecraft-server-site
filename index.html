@@ -122,10 +122,13 @@ footer .px{font-size:10px;color:var(--g);display:block;margin-bottom:8px}
 .stars button.on{color:var(--gold);text-shadow:0 0 12px #ffd25e88}
 .rv{margin:12px 0;padding:14px 16px;border-radius:14px;background:#ffffff08;border:1px solid var(--line)}
 .rv b{color:var(--cyan)}.rv .st{color:var(--gold);margin-left:6px}.rv p{margin:6px 0 0}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.hp{position:absolute;left:-9999px}
 .gallery li{cursor:zoom-in;padding:0}
 #lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:60;padding:14px;cursor:zoom-out}
 #lb.open{display:grid}#lb img{max-width:100%;max-height:100%;border-radius:12px;border:3px solid var(--g2)}
+.del{margin-left:10px;background:#ff4d6d22;border:1px solid #ff4d6d;color:#ff8fa3;border-radius:8px;cursor:pointer;font:inherit;font-size:14px;padding:2px 10px}
+.ok{color:var(--g);font-weight:800}.err{color:#ff6b81;font-weight:800}
+#adm input{margin:8px 0}
 </style>
 </head>
 <body>
@@ -209,19 +212,16 @@ footer .px{font-size:10px;color:var(--g);display:block;margin-bottom:8px}
   <section id="apply">
     <h2>📝 Подать заявку</h2>
     <div class="divider"></div>
-    <form id="form" action="https://formsubmit.co/help.miheshah@gmail.com" method="POST">
-      <input type="hidden" name="_subject" value="Новая заявка на MineShah">
-      <input type="hidden" name="_captcha" value="true">
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <form id="form">
       <label for="nick">Ваш ник в Minecraft</label>
-      <input id="nick" name="Ник Minecraft" maxlength="32" required autocomplete="off">
+      <input id="nick" required autocomplete="off">
       <label for="age">Ваш возраст</label>
-      <input id="age" name="Возраст" type="number" inputmode="numeric" min="1" max="99" required>
+      <input id="age" type="number" inputmode="numeric" min="1" max="99" required>
       <label for="about">Расскажите о себе (что планируете получить от сервера?)</label>
-      <textarea id="about" name="О себе" rows="4" maxlength="2000" required></textarea>
+      <textarea id="about" rows="4" required></textarea>
       <button class="btn" type="submit">🚀 Отправить заявку</button>
     </form>
-    <p class="note" id="applymsg" role="status">Заявка отправится администрации на почту. Почтовое приложение открывать не нужно.</p>
+    <p class="note" id="astatus"></p>
   </section>
 
   <section id="gallery">
@@ -239,20 +239,24 @@ footer .px{font-size:10px;color:var(--g);display:block;margin-bottom:8px}
     <h2>⭐ Отзывы</h2>
     <div class="divider"></div>
     <div id="rlist"></div>
-    <form id="rform" action="https://formsubmit.co/help.miheshah@gmail.com" method="POST">
-      <input type="hidden" name="_subject" id="reviewSubject" value="Новый отзыв MineShah">
-      <input type="hidden" name="_captcha" value="true">
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <input type="hidden" name="Оценка" id="reviewRating" value="5/5">
+    <form id="rform">
       <label for="rname">Твой ник</label>
-      <input id="rname" name="Ник игрока" maxlength="32" required autocomplete="off">
+      <input id="rname" maxlength="32" required autocomplete="off">
       <label>Оценка</label>
       <div class="stars"><button type="button">★</button><button type="button">★</button><button type="button">★</button><button type="button">★</button><button type="button">★</button></div>
       <label for="rt">Отзыв</label>
-      <textarea id="rt" name="Текст отзыва" rows="4" maxlength="600" required></textarea>
+      <textarea id="rt" rows="4" maxlength="600" required></textarea>
+      <input class="hp" id="hp" tabindex="-1" autocomplete="off">
       <button class="btn" type="submit">✍️ Отправить отзыв</button>
-      <p class="note" id="rmsg" role="status">Отзывы проходят модерацию перед показом на сайте.</p>
+      <p class="note" id="rmsg">Отзыв появится на сайте сразу. Пожалуйста, без грубостей 💚</p>
     </form>
+  <div id="adm" class="rv" hidden>
+      <b>🔑 Вход для админа</b>
+      <input id="aem" type="email" placeholder="email" autocomplete="username">
+      <input id="apw" type="password" placeholder="пароль" autocomplete="current-password">
+      <button class="btn" type="button" id="alogin">Войти</button>
+      <p class="note" id="amsg"></p>
+    </div>
   </section>
 
   <section id="contacts">
@@ -280,44 +284,24 @@ ip.onclick=()=>{
   });
 };
 
-// ===== отправка заявок и отзывов на почту через FormSubmit =====
-async function sendFormByEmail(form, statusElement, successText) {
-  statusElement.textContent = 'Отправляем...';
-  const submitButton = form.querySelector('button[type="submit"]');
-  if (submitButton) submitButton.disabled = true;
-
-  try {
-    const response = await fetch(form.action, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: { 'Accept': 'application/json' }
-    });
-    if (!response.ok) throw new Error('Ошибка отправки');
-
-    const result = await response.json();
-    if (result.success === false || result.success === 'false') {
-      throw new Error(result.message || 'Сервис не принял форму');
-    }
-
-    statusElement.textContent = successText;
-    form.reset();
-    return true;
-  } catch (error) {
-    statusElement.textContent = 'Не удалось отправить. Проверь подключение к интернету и попробуй ещё раз.';
-    return false;
-  } finally {
-    if (submitButton) submitButton.disabled = false;
-  }
-}
-
-document.getElementById('form').addEventListener('submit', async e => {
+document.getElementById('form').onsubmit=async e=>{
   e.preventDefault();
-  await sendFormByEmail(
-    e.currentTarget,
-    document.getElementById('applymsg'),
-    'Заявка отправлена администрации! Спасибо 💚'
-  );
-});
+  const $=id=>document.getElementById(id),st=$('astatus'),btn=e.target.querySelector('button');
+  // Ссылка на вебхук Discord (как на старом сайте)
+  const webhookUrl="https://discord.com/api/webhooks/1512757947233599589/VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
+  const msg={embeds:[{title:"📢 Новая заявка на сервер!",color:5025616,fields:[
+    {name:"Игровой ник",value:$('nick').value,inline:true},
+    {name:"Возраст",value:$('age').value,inline:true},
+    {name:"О себе / Планы",value:$('about').value}],timestamp:new Date().toISOString()}]};
+  btn.disabled=true;
+  try{
+    const r=await fetch(webhookUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(msg)});
+    if(!r.ok)throw 0;
+    st.textContent="✅ Заявка успешно отправлена!";st.className="note ok";e.target.reset();
+    setTimeout(()=>{location.href="https://discord.gg/xcbxRdppr"},2000);
+  }catch(_){st.textContent="❌ Ошибка отправки.";st.className="note err"}
+  btn.disabled=false;
+};
 
 document.querySelectorAll('#floaters li').forEach(li=>{
   li.style.left=Math.random()*95+'%';
@@ -362,49 +346,55 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   cx.globalAlpha=1;requestAnimationFrame(tick)})();
 }
 
-// ===== отзывы =====
-// Одобренные отзывы добавляй сюда: {n:'Ник',s:5,t:'Текст отзыва'},
-const REVIEWS=[];
+// ===== отзывы (Supabase, без модерации; удаление для админа) =====
+// Заполни после настройки (см. supabase-setup.sql): Project URL и anon public key
+const SB_URL='';
+const SB_KEY='';
+const $=id=>document.getElementById(id);
+let adminTok=null,rate=5;
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
-document.getElementById('rlist').innerHTML=REVIEWS.length?REVIEWS.map(r=>`<div class="rv"><b>${esc(r.n)}</b><span class="st">${'★'.repeat(r.s)}${'☆'.repeat(5-r.s)}</span><p>${esc(r.t)}</p></div>`).join(''):'<p class="note">Пока отзывов нет, будь первым!</p>';
-
-let rate=5;
+const sbH=(t,x)=>Object.assign({apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'},x||{});
+async function loadReviews(){
+ const box=$('rlist');
+ if(!SB_URL){box.innerHTML='<p class="note">Отзывы скоро заработают.</p>';return}
+ try{
+  const r=await fetch(SB_URL+'/rest/v1/reviews?select=*&order=created_at.desc&limit=100',{headers:sbH()});
+  if(!r.ok)throw 0;const L=await r.json();
+  box.innerHTML=L.length?L.map(x=>`<div class="rv"><b>${esc(x.name)}</b><span class="st">${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</span>${adminTok?`<button class="del" data-id="${x.id}">🗑 удалить</button>`:''}<p>${esc(x.text)}</p></div>`).join(''):'<p class="note">Пока отзывов нет, будь первым!</p>';
+ }catch(_){box.innerHTML='<p class="note">Не удалось загрузить отзывы.</p>'}
+}
 const sb=[...document.querySelectorAll('.stars button')];
-const ratingField=document.getElementById('reviewRating');
-const reviewSubject=document.getElementById('reviewSubject');
-const setR=n=>{
-  rate=n;
-  sb.forEach((b,i)=>b.classList.toggle('on',i<n));
-  ratingField.value=n+'/5';
+const setR=n=>{rate=n;sb.forEach((b,i)=>b.classList.toggle('on',i<n))};
+sb.forEach((b,i)=>b.onclick=()=>setR(i+1));setR(5);
+$('rform').onsubmit=async e=>{
+ e.preventDefault();if($('hp').value)return;
+ const msg=$('rmsg'),n=$('rname').value.trim(),t=$('rt').value.trim();
+ if(!SB_URL){msg.textContent='Отзывы ещё не подключены.';return}
+ let last=0;try{last=+localStorage.getItem('rv_t')||0}catch(_){}
+ if(Date.now()-last<60000){msg.textContent='Подожди минутку перед следующим отзывом.';return}
+ try{
+  const r=await fetch(SB_URL+'/rest/v1/reviews',{method:'POST',headers:sbH(null,{Prefer:'return=minimal'}),body:JSON.stringify({name:n,stars:rate,text:t})});
+  if(!r.ok)throw 0;
+  msg.textContent='Спасибо за отзыв! 💚';e.target.reset();setR(5);
+  try{localStorage.setItem('rv_t',Date.now())}catch(_){}
+  loadReviews();
+ }catch(_){msg.textContent='Не удалось отправить, попробуй позже.'}
 };
-sb.forEach((b,i)=>b.onclick=()=>setR(i+1));
-setR(5);
-
-document.getElementById('rform').addEventListener('submit', async e => {
-  e.preventDefault();
-  const form=e.currentTarget;
-  const msg=document.getElementById('rmsg');
-  const name=document.getElementById('rname').value.trim();
-
-  let last=0;
-  try { last=Number(localStorage.getItem('rv_t'))||0; } catch (_) {}
-  if(Date.now()-last<60000){
-    msg.textContent='Подожди минутку перед следующим отзывом.';
-    return;
-  }
-
-  reviewSubject.value='Новый отзыв MineShah от '+name;
-  const sent=await sendFormByEmail(
-    form,
-    msg,
-    'Спасибо! Отзыв отправлен администрации на модерацию 💚'
-  );
-
-  if(sent){
-    setR(5);
-    try { localStorage.setItem('rv_t',String(Date.now())); } catch (_) {}
-  }
-});
+// админ: открой сайт с #admin в конце ссылки
+if(location.hash==='#admin')$('adm').hidden=false;
+$('alogin').onclick=async()=>{
+ try{
+  const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('aem').value,password:$('apw').value})});
+  const j=await r.json();if(!j.access_token)throw 0;
+  adminTok=j.access_token;$('apw').value='';$('amsg').textContent='Ты вошла как админ ✔ У отзывов появилась кнопка «удалить».';loadReviews();
+ }catch(_){$('amsg').textContent='Неверный email или пароль'}
+};
+$('rlist').onclick=async e=>{
+ const b=e.target.closest('.del');if(!b||!adminTok||!confirm('Удалить этот отзыв?'))return;
+ const r=await fetch(SB_URL+'/rest/v1/reviews?id=eq.'+b.dataset.id,{method:'DELETE',headers:sbH(adminTok)});
+ r.ok?loadReviews():alert('Не получилось удалить');
+};
+loadReviews();
 
 // ===== просмотр скриншотов =====
 const lb=document.getElementById('lb');
