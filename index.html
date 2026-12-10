@@ -359,7 +359,7 @@ async function loadReviews(){
  if(!SB_URL){box.innerHTML='<p class="note">Отзывы скоро заработают.</p>';return}
  try{
   const r=await fetch(SB_URL+'/rest/v1/reviews?select=*&order=created_at.desc&limit=100',{headers:sbH()});
-  if(!r.ok)throw 0;const L=await r.json();
+  if(!r.ok){const tx=await r.text();box.innerHTML='<p class="note">Ошибка загрузки '+r.status+': '+esc(tx.slice(0,250))+'</p>';return}const L=await r.json();
   box.innerHTML=L.length?L.map(x=>`<div class="rv"><b>${esc(x.name)}</b><span class="st">${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</span>${adminTok?`<button class="del" data-id="${x.id}">🗑 удалить</button>`:''}<p>${esc(x.text)}</p></div>`).join(''):'<p class="note">Пока отзывов нет, будь первым!</p>';
  }catch(_){box.innerHTML='<p class="note">Не удалось загрузить отзывы.</p>'}
 }
@@ -374,11 +374,11 @@ $('rform').onsubmit=async e=>{
  if(Date.now()-last<60000){msg.textContent='Подожди минутку перед следующим отзывом.';return}
  try{
   const r=await fetch(SB_URL+'/rest/v1/reviews',{method:'POST',headers:sbH(null,{Prefer:'return=minimal'}),body:JSON.stringify({name:n,stars:rate,text:t})});
-  if(!r.ok)throw 0;
+  if(!r.ok){const tx=await r.text();msg.textContent='Ошибка '+r.status+': '+tx.slice(0,250);return}
   msg.textContent='Спасибо за отзыв! 💚';e.target.reset();setR(5);
   try{localStorage.setItem('rv_t',Date.now())}catch(_){}
   loadReviews();
- }catch(_){msg.textContent='Не удалось отправить, попробуй позже.'}
+ }catch(err){msg.textContent='Не удалось связаться с Supabase (проверь адрес проекта): '+err}
 };
 // админ: открой сайт с #admin в конце ссылки
 if(location.hash==='#admin')$('adm').hidden=false;
