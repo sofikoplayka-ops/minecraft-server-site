@@ -348,12 +348,12 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 
 // ===== отзывы (Supabase, без модерации; удаление для админа) =====
 // Заполни после настройки (см. supabase-setup.sql): Project URL и anon public key
-const SB_URL='';
-const SB_KEY='';
+const SB_URL='https://oqnsakvjqhrtkoryeifx.supabase.co';
+const SB_KEY='sb_publishable_ByeG7rC-e62JtfSEyMa42w_aA5BthQg';
 const $=id=>document.getElementById(id);
 let adminTok=null,rate=5;
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
-const sbH=(t,x)=>Object.assign({apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'},x||{});
+const sbH=(t,x)=>{const h={apikey:SB_KEY,'Content-Type':'application/json'};const b=t||(SB_KEY.startsWith('eyJ')?SB_KEY:'');if(b)h.Authorization='Bearer '+b;return Object.assign(h,x||{})};
 async function loadReviews(){
  const box=$('rlist');
  if(!SB_URL){box.innerHTML='<p class="note">Отзывы скоро заработают.</p>';return}
